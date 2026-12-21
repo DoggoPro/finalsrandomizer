@@ -4,10 +4,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
-    <title>THE FINALS Loadout Randomizer</title>
-    <meta name="description" content="Generate randomized loadouts for THE FINALS Season 12. Supports Light, Medium, and Heavy classes with all specializations, weapons, and gadgets.">
-    <meta name="keywords" content="the finals, loadout randomizer, the finals season 12, random class generator">
+    <title>THE FINALS Loadout Randomizer (Season 12) — Free Build Generator</title>
+    <meta name="description" content="Free, ad-free THE FINALS Season 12 Loadout Randomizer. Generate random Light, Medium, and Heavy builds with True Sight, Mimic Device, Translocator, slot locking, item filters, and shareable links.">
+    <meta name="keywords" content="the finals, loadout randomizer, the finals season 12, random class generator, the finals build generator">
     <meta name="author" content="DoggoPro">
+    <link rel="canonical" href="https://finalsroll.pages.dev/">
+    <meta property="og:title" content="THE FINALS Loadout Randomizer (Season 12)">
+    <meta property="og:description" content="Generate randomized Season 12 loadouts for THE FINALS. Supports Light, Medium, and Heavy classes with slot locking, item exclusions, and shareable links.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://finalsroll.pages.dev/">
+    <meta property="og:image" content="https://cdn2.steamgriddb.com/logo_thumb/3dcf08bb1312cd37914637289ba97421.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="THE FINALS Loadout Randomizer (Season 12)">
+    <meta name="twitter:description" content="Free Season 12 loadout randomizer for THE FINALS with Light, Medium, and Heavy builds.">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "THE FINALS Loadout Randomizer",
+        "url": "https://finalsroll.pages.dev/",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+        },
+        "description": "Free Season 12 loadout randomizer for THE FINALS supporting Light, Medium, and Heavy builds with slot locking, item filters, and shareable links."
+    }
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -33,10 +58,10 @@
             color: var(--text-main);
             font-family: 'Teko', sans-serif;
             text-transform: uppercase;
-            height: 100vh;
+            min-height: 100vh;
             display: flex;
-            justify-content: center;
-            align-items: stretch;
+            flex-direction: column;
+            align-items: center;
             overflow-y: auto;
         }
 
@@ -46,8 +71,9 @@
             gap: 20px;
             width: 100%;
             max-width: 1200px;
-            height: 100%;
-            min-height: 0;
+            height: calc(100vh - 30px);
+            min-height: 620px;
+            flex-shrink: 0;
         }
 
         .left-panel {
@@ -113,7 +139,6 @@
             font-weight: 600;
         }
 
-        /* Controls Bar */
         .controls-row {
             display: flex;
             gap: 10px;
@@ -187,7 +212,6 @@
             color: var(--medium-color);
         }
 
-        /* Generate Button */
         .generate-btn {
             width: 100%;
             background: var(--text-main);
@@ -224,7 +248,6 @@
             letter-spacing: 0.8px;
         }
 
-        /* Output Area */
         .output-section-container {
             flex: 1;
             display: flex;
@@ -433,7 +456,6 @@
             line-height: 1.05;
         }
 
-        /* History Section */
         .history-header {
             display: flex;
             justify-content: space-between;
@@ -535,7 +557,73 @@
             letter-spacing: 0.5px;
         }
 
-        /* Filter Modal */
+        .seo-section {
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 28px;
+            background: var(--panel-bg);
+            border-top: 3px solid var(--border-subtle);
+            padding: 20px 24px;
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+            text-transform: none;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            color: #c2c2c2;
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        .seo-section h1 {
+            font-family: 'Teko', sans-serif;
+            text-transform: uppercase;
+            color: var(--text-main);
+            font-size: 2rem;
+            line-height: 1.1;
+            margin: 0 0 8px;
+            letter-spacing: 0.8px;
+        }
+
+        .seo-section h2 {
+            font-family: 'Teko', sans-serif;
+            text-transform: uppercase;
+            color: var(--medium-color);
+            font-size: 1.45rem;
+            line-height: 1.1;
+            margin: 16px 0 6px;
+            letter-spacing: 0.6px;
+        }
+
+        .seo-section p {
+            margin: 0 0 10px;
+        }
+
+        .seo-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+
+        .seo-card {
+            background: rgba(0, 0, 0, 0.35);
+            border-left: 3px solid var(--border-subtle);
+            padding: 12px 14px;
+        }
+
+        .seo-card h3 {
+            font-family: 'Teko', sans-serif;
+            text-transform: uppercase;
+            margin: 0 0 4px;
+            font-size: 1.35rem;
+            line-height: 1.1;
+        }
+
+        .seo-card.light { border-left-color: var(--light-color); }
+        .seo-card.light h3 { color: var(--light-color); }
+        .seo-card.medium { border-left-color: var(--medium-color); }
+        .seo-card.medium h3 { color: var(--medium-color); }
+        .seo-card.heavy { border-left-color: var(--heavy-color); }
+        .seo-card.heavy h3 { color: var(--heavy-color); }
+
         .modal-backdrop {
             position: fixed;
             inset: 0;
@@ -655,13 +743,14 @@
         }
 
         @media (max-width: 900px) {
-            body { height: auto; overflow-y: auto; }
-            .main-wrapper { flex-direction: column; height: auto; }
+            body { height: auto; }
+            .main-wrapper { flex-direction: column; height: auto; min-height: 0; }
             .right-panel { width: 100%; max-width: none; height: 350px; flex-shrink: 0; }
             .controls-row { flex-direction: column; }
             .loadout-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
             .loadout-item.spec, .loadout-item.weapon, .loadout-item.gadget { grid-column: span 1; height: 145px; }
             .shortcut-hint { display: none; }
+            .seo-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -670,7 +759,7 @@
     <div class="main-wrapper">
         <div class="left-panel">
             <header>
-                <img src="https://cdn2.steamgriddb.com/logo_thumb/3dcf08bb1312cd37914637289ba97421.png" alt="THE FINALS" class="main-logo">
+                <img src="https://cdn2.steamgriddb.com/logo_thumb/3dcf08bb1312cd37914637289ba97421.png" alt="THE FINALS Loadout Randomizer" class="main-logo">
                 <div class="header-subtitles">
                     <span class="sub-creator">BY DOGGOPRO</span>
                     <span class="sub-divider">&bull;</span>
@@ -801,7 +890,32 @@
         </div>
     </div>
 
-    <!-- Item Filter Modal -->
+    <section class="seo-section" aria-label="About THE FINALS Loadout Randomizer">
+        <h1>THE FINALS Season 12 Loadout Randomizer</h1>
+        <p>
+            Generate instant, randomized contestant builds for <strong>THE FINALS Season 12</strong>. Toggle any combination of Light, Medium, or Heavy classes, press <strong>Randomize Contestant</strong> (or hit Spacebar), lock favorite slots, exclude weapons or gadgets you don't own, and share builds with your squad via URL or plain text.
+        </p>
+
+        <div class="seo-grid">
+            <div class="seo-card light">
+                <h3>Light Builds (Season 12)</h3>
+                <p>Includes Cloaking Device, Evasive Dash, Grappling Hook, and True Sight alongside all 13 Light weapons (M11, XP-54, V9S, LH1, SR-84, SH1900, ARN-220, M26 Matter, Sword, Dagger, Throwing Knives, 93R, Recurve Bow) and 18 gadgets including Mimic Device and Translocator.</p>
+            </div>
+            <div class="seo-card medium">
+                <h3>Medium Builds (Season 12)</h3>
+                <p>Includes Healing Beam, Guardian Turret, Dematerializer, and Shockwave with all 13 Medium weapons (AKM, FCAR, FAMAS, Pike-556, R.357, Model 1887, Cerberus, CB-01 Repeater, P90, Chimera-XB, CL-40, Riot Shield, Dual Blades) and 18 gadgets including Sonar Grenade, Proximity Sensor, and Smoke Grenade.</p>
+            </div>
+            <div class="seo-card heavy">
+                <h3>Heavy Builds (Season 12)</h3>
+                <p>Includes Charge 'n' Slam, Goo Gun, Mesh Shield, and Winch Claw with all 12 Heavy weapons (M60, Lewis Gun, SA1216, MGL32, Flamethrower, Sledgehammer, KS-23, Spear, .50 Akimbo, Shak-50, BFR Titan, M134 Minigun) and 16 gadgets including Lockbolt Launcher, Healing Emitter, Pyro Mine, and Proximity Sensor.</p>
+            </div>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <p><strong>How do slot locking and rerolling work?</strong> Click <strong>LOCK</strong> on any Specialization, Weapon, or Gadget card to keep that item on future rolls, or click the reroll button on an individual slot without changing the rest of your loadout.</p>
+        <p><strong>Can I filter out melee weapons or locked items?</strong> Yes. Click <strong>FILTER ITEMS</strong> to disable any items you haven't unlocked yet or click <strong>TOGGLE MELEE</strong> to exclude Sword, Dagger, Riot Shield, Dual Blades, Sledgehammer, and Spear.</p>
+    </section>
+
     <div class="modal-backdrop" id="filterModal" role="dialog" aria-modal="true" aria-labelledby="filterModalTitle">
         <div class="modal-panel">
             <div class="modal-header">
@@ -826,7 +940,6 @@
     </div>
 
     <script>
-        // Season 12 Database
         const theFinalsData = {
             Light: {
                 color: 'var(--light-color)',
@@ -843,7 +956,7 @@
             Heavy: {
                 color: 'var(--heavy-color)',
                 specializations: ["Charge 'n' Slam", "Goo Gun", "Mesh Shield", "Winch Claw"],
-                weapons: ["M60", "Lewis Gun", "SA1216", "M32 GL", "Flamethrower", "Sledgehammer", "KS-23", "Spear", ".50 Akimbo", "Shak-50", "BFR Titan", "M134 Minigun"],
+                weapons: ["M60", "Lewis Gun", "SA1216", "MGL32", "Flamethrower", "Sledgehammer", "KS-23", "Spear", ".50 Akimbo", "Shak-50", "BFR Titan", "M134 Minigun"],
                 gadgets: ["Anti-Gravity Cube", "Barricade", "C4", "Dome Shield", "Explosive Mine", "Healing Emitter", "Lockbolt Launcher", "Proximity Sensor", "Pyro Mine", "RPG-7", "Flashbang", "Frag Grenade", "Gas Grenade", "Goo Grenade", "Pyro Grenade", "Smoke Grenade"]
             }
         };
@@ -861,7 +974,7 @@
             "Defibrillator": "defibpng.png", "Pyro Mine": "pyro-minepng.png", "Gas Mine": "gas-minepng.png",
             "Sword": "swordpng.png", "C4": "c4png.png", "RPG-7": "rpgpng.png", "Dome Shield": "dome-shieldpng.png",
             "KS-23": "ks-23png.png", "Jump Pad": "jump-padpng.png", "Zipline": "ziplinepng.png",
-            "Goo Grenade": "goo-grenadepng.png", "Breach Charge": "breach-chargepng.png", "M32 GL": "mgl32png.png",
+            "Goo Grenade": "goo-grenadepng.png", "Breach Charge": "breach-chargepng.png", "MGL32": "mgl32png.png",
             "Dual Blades": "dual-bladespng.png", "Sonar Grenade": "sonar-grenadepng.png", "Glitch Grenade": "glitch-grenadepng.png",
             "Vanishing Bomb": "vanishing-bombpng.png", "Gateway": "gatewaypng.png", "APS Turret": "aps-turrentpng.png",
             "Sledgehammer": "sledgehammerpng.png", "Pyro Grenade": "pyro-grenadepng.png", "Thermal Bore": "thermal-borepng.png",
@@ -915,6 +1028,12 @@
 
         const STORAGE_KEY = "finals_loadout_history";
         const EXCLUDE_KEY = "finals_excluded_items";
+
+        function migrateItemName(name) {
+            if (name === 'Motion Sensor') return 'Proximity Sensor';
+            if (name === 'M32 GL') return 'MGL32';
+            return name;
+        }
 
         function fisherYatesShuffle(array) {
             const arr = [...array];
@@ -1055,7 +1174,6 @@
             updateLockUI();
         }
 
-        // Randomization
         function generateLoadout() {
             if (isSharedMode || selectedClasses.length === 0) return;
 
@@ -1167,7 +1285,6 @@
             renderHistory();
         }
 
-        // Share Compression (v2 name-based + v1 legacy support)
         function compressLoadout(loadout) {
             return [2, loadout.className, loadout.spec, loadout.weapon, loadout.gadgets];
         }
@@ -1179,10 +1296,11 @@
                 const className = arr[1];
                 const data = theFinalsData[className];
                 if (!data) throw new Error('Invalid class');
+                const migratedWeapon = migrateItemName(arr[3]);
                 const spec = data.specializations.includes(arr[2]) ? arr[2] : data.specializations[0];
-                const weapon = data.weapons.includes(arr[3]) ? arr[3] : data.weapons[0];
+                const weapon = data.weapons.includes(migratedWeapon) ? migratedWeapon : data.weapons[0];
                 const gadgets = Array.isArray(arr[4]) && arr[4].length === 3
-                    ? arr[4].map(g => g === 'Motion Sensor' ? 'Proximity Sensor' : g)
+                    ? arr[4].map(migrateItemName)
                     : data.gadgets.slice(0, 3);
                 return { id: Date.now(), className, color: data.color, spec, weapon, gadgets };
             }
@@ -1196,17 +1314,17 @@
             return { id: Date.now(), className, color: data.color, spec, weapon, gadgets };
         }
 
-        // Storage Operations
         function migrateLoadout(item) {
             if (!item || !theFinalsData[item.className]) return null;
+            const migratedWeapon = migrateItemName(item.weapon);
             return {
                 id: item.id || Date.now(),
                 className: item.className,
                 color: theFinalsData[item.className].color,
                 spec: item.spec || theFinalsData[item.className].specializations[0],
-                weapon: item.weapon || theFinalsData[item.className].weapons[0],
+                weapon: migratedWeapon || theFinalsData[item.className].weapons[0],
                 gadgets: Array.isArray(item.gadgets)
-                    ? item.gadgets.map(g => g === 'Motion Sensor' ? 'Proximity Sensor' : g)
+                    ? item.gadgets.map(migrateItemName)
                     : theFinalsData[item.className].gadgets.slice(0, 3)
             };
         }
@@ -1249,7 +1367,7 @@
                     const parsed = JSON.parse(raw);
                     classKeys.forEach(cls => {
                         if (Array.isArray(parsed[cls])) {
-                            excludedItems[cls] = parsed[cls];
+                            excludedItems[cls] = [...new Set(parsed[cls].map(migrateItemName))];
                         }
                     });
                 }
@@ -1333,7 +1451,6 @@
             });
         }
 
-        // Clipboard Share & Copy Text
         async function copyToClipboard(text, btnEl, defaultLabel) {
             try {
                 await navigator.clipboard.writeText(text);
@@ -1367,7 +1484,6 @@
             copyToClipboard(summary, e.currentTarget, 'COPY TEXT');
         });
 
-        // Filter Modal Logic
         function openFilterModal() {
             document.getElementById('filterModal').classList.add('open');
             renderFilterModalBody();
@@ -1473,7 +1589,6 @@
             });
         }
 
-        // Class Toggle Setup
         document.querySelectorAll('.class-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const target = e.currentTarget;
@@ -1506,7 +1621,6 @@
             if (e.target.id === 'filterModal') closeFilterModal();
         });
 
-        // Keyboard shortcuts
         document.addEventListener('keydown', (e) => {
             const modalOpen = document.getElementById('filterModal').classList.contains('open');
             if (e.key === 'Escape' && modalOpen) {
