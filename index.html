@@ -5,19 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="no-referrer">
     <title>THE FINALS Loadout Randomizer</title>
-    <meta name="description" content="Generate randomized loadouts for THE FINALS Season 11. Supports Light, Medium, and Heavy classes with all weapons and gadgets.">
-    <meta name="keywords" content="the finals, loadout randomizer, the finals season 11, random class generator">
+    <meta name="description" content="Generate randomized loadouts for THE FINALS Season 12. Supports Light, Medium, and Heavy classes with all specializations, weapons, and gadgets.">
+    <meta name="keywords" content="the finals, loadout randomizer, the finals season 12, random class generator">
     <meta name="author" content="DoggoPro">
     <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --bg-color: #111111;
             --panel-bg: #1a1a1a;
+            --card-bg: rgba(0, 0, 0, 0.55);
             --light-color: #00e5ff;
             --medium-color: #ffde00;
             --heavy-color: #ff2a2a;
             --text-main: #f5f5f5;
             --text-muted: #888888;
+            --border-subtle: #2e2e2e;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
 
         body {
@@ -27,7 +33,6 @@
             color: var(--text-main);
             font-family: 'Teko', sans-serif;
             text-transform: uppercase;
-            box-sizing: border-box;
             height: 100vh;
             display: flex;
             justify-content: center;
@@ -46,7 +51,7 @@
         }
 
         .left-panel {
-            flex: 1.4;
+            flex: 1.45;
             display: flex;
             flex-direction: column;
             min-width: 0;
@@ -54,7 +59,7 @@
         }
 
         .right-panel {
-            flex: 0.6;
+            flex: 0.55;
             min-width: 280px;
             max-width: 360px;
             display: flex;
@@ -62,7 +67,6 @@
             background: var(--panel-bg);
             border-top: 4px solid var(--text-muted);
             padding: 15px;
-            box-sizing: border-box;
             clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
             height: 100%;
             min-height: 0;
@@ -75,7 +79,7 @@
         }
 
         .main-logo {
-            max-width: 230px;
+            max-width: 220px;
             width: 100%;
             height: auto;
             margin: 0 auto;
@@ -92,6 +96,7 @@
             font-size: 1.15rem;
             letter-spacing: 1.5px;
             color: var(--text-muted);
+            flex-wrap: wrap;
         }
 
         .sub-creator {
@@ -108,11 +113,18 @@
             font-weight: 600;
         }
 
-        /* Class Toggles */
-        .class-selection {
+        /* Controls Bar */
+        .controls-row {
             display: flex;
             gap: 10px;
             margin-bottom: 10px;
+            align-items: stretch;
+        }
+
+        .class-selection {
+            display: flex;
+            gap: 10px;
+            flex: 1;
         }
 
         .class-btn {
@@ -124,9 +136,12 @@
             font-size: 1.5rem;
             font-weight: 600;
             cursor: pointer;
-            padding: 4px 0;
+            padding: 4px 6px;
             transition: all 0.2s ease;
             clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .class-btn:hover {
@@ -152,6 +167,26 @@
             color: var(--bg-color);
         }
 
+        .filter-open-btn {
+            background: var(--panel-bg);
+            border: 2px solid var(--text-muted);
+            color: var(--text-main);
+            font-family: 'Teko', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 4px 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+            white-space: nowrap;
+        }
+
+        .filter-open-btn:hover,
+        .filter-open-btn.has-filters {
+            border-color: var(--medium-color);
+            color: var(--medium-color);
+        }
+
         /* Generate Button */
         .generate-btn {
             width: 100%;
@@ -161,15 +196,32 @@
             font-family: 'Teko', sans-serif;
             font-size: 1.8rem;
             font-weight: 700;
-            padding: 8px;
+            padding: 7px 12px;
             cursor: pointer;
             clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
-            transition: background 0.2s ease, color 0.2s ease;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.08s ease;
             margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
         }
 
         .generate-btn:hover {
             background: var(--medium-color);
+        }
+
+        .generate-btn:active {
+            transform: scale(0.99);
+        }
+
+        .shortcut-hint {
+            font-size: 0.95rem;
+            font-weight: 600;
+            background: rgba(0, 0, 0, 0.14);
+            padding: 1px 7px;
+            border-radius: 3px;
+            letter-spacing: 0.8px;
         }
 
         /* Output Area */
@@ -181,8 +233,33 @@
             padding: 15px;
             clip-path: polygon(25px 0, 100% 0, 100% calc(100% - 25px), calc(100% - 25px) 100%, 0 100%, 0 25px);
             border-top: 5px solid var(--text-muted);
-            display: none;
             min-height: 0;
+            transition: border-top-color 0.25s ease;
+        }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-muted);
+            padding: 20px;
+        }
+
+        .empty-state-title {
+            font-size: 2.3rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: 1.5px;
+            line-height: 1;
+            margin-bottom: 6px;
+        }
+
+        .empty-state-sub {
+            font-size: 1.2rem;
+            letter-spacing: 1px;
         }
 
         .output-header-flex {
@@ -190,6 +267,8 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .output-class-title {
@@ -200,19 +279,32 @@
             text-shadow: 2px 2px 0 var(--bg-color);
         }
 
+        .output-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
         .action-btn {
             background: transparent;
             color: var(--text-main);
             border: 2px solid var(--text-muted);
-            padding: 2px 8px;
+            padding: 2px 9px;
             font-family: 'Teko', sans-serif;
             font-size: 1.1rem;
             cursor: pointer;
             transition: 0.2s;
+            letter-spacing: 0.5px;
         }
+
         .action-btn:hover {
             border-color: var(--text-main);
-            background: rgba(255,255,255,0.1);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .action-btn.success {
+            border-color: var(--light-color);
+            color: var(--light-color);
         }
 
         .loadout-grid {
@@ -225,8 +317,8 @@
         }
 
         .loadout-item {
-            background: rgba(0,0,0,0.5);
-            padding: 5px;
+            background: var(--card-bg);
+            padding: 6px 8px;
             border-left: 4px solid var(--text-muted);
             display: flex;
             flex-direction: column;
@@ -234,20 +326,69 @@
             justify-content: center;
             position: relative;
             min-height: 0;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .loadout-item.locked {
+            background: rgba(255, 222, 0, 0.08);
+            box-shadow: inset 0 0 0 1px rgba(255, 222, 0, 0.35);
+        }
+
+        .loadout-item.rolling {
+            animation: cardPop 0.24s ease-out;
+        }
+
+        @keyframes cardPop {
+            0% { transform: scale(0.96); opacity: 0.55; }
+            100% { transform: scale(1); opacity: 1; }
         }
 
         .loadout-item.spec { grid-column: span 3; }
         .loadout-item.weapon { grid-column: span 3; }
         .loadout-item.gadget { grid-column: span 2; }
 
+        .item-top-bar {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 2;
+        }
+
         .item-header {
-            font-size: 1rem;
+            font-size: 0.95rem;
             color: var(--text-muted);
             letter-spacing: 1px;
-            position: absolute;
-            top: 4px;
-            left: 8px;
-            pointer-events: none;
+            line-height: 1;
+        }
+
+        .slot-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .slot-btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid #3c3c3c;
+            color: var(--text-muted);
+            font-family: 'Teko', sans-serif;
+            font-size: 0.9rem;
+            line-height: 1;
+            padding: 2px 5px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .slot-btn:hover {
+            color: var(--text-main);
+            border-color: var(--text-main);
+        }
+
+        .slot-btn.active-lock {
+            background: var(--medium-color);
+            border-color: var(--medium-color);
+            color: var(--bg-color);
+            font-weight: 700;
         }
 
         .item-img-container {
@@ -256,16 +397,40 @@
             align-items: center;
             justify-content: center;
             width: 100%;
-            height: 100%;
-            margin-top: 10px;
             min-height: 0;
+            padding-top: 4px;
         }
 
         .item-img-container img {
             max-height: 100%;
-            max-width: 90%;
+            max-width: 92%;
             object-fit: contain;
-            filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.9));
+            filter: drop-shadow(0px 4px 4px rgba(0, 0, 0, 0.9));
+        }
+
+        .item-fallback {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .item-fallback svg {
+            width: 40px;
+            height: 40px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.75;
+        }
+
+        .fallback-label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-main);
+            line-height: 1.05;
         }
 
         /* History Section */
@@ -278,7 +443,7 @@
             padding-bottom: 6px;
             flex-shrink: 0;
         }
-        
+
         .history-header h3 {
             margin: 0;
             font-size: 1.6rem;
@@ -303,18 +468,17 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(0,0,0,0.4);
+            background: rgba(0, 0, 0, 0.4);
             padding: 6px 10px;
             cursor: pointer;
             border-left: 4px solid var(--text-muted);
             transition: background 0.2s;
             height: 64px;
             flex-shrink: 0;
-            box-sizing: border-box;
         }
 
         .history-item:hover {
-            background: rgba(255,255,255,0.05);
+            background: rgba(255, 255, 255, 0.06);
         }
 
         .hist-info {
@@ -354,26 +518,150 @@
             background: var(--heavy-color);
             color: white;
             text-align: center;
-            padding: 6px;
-            font-size: 1.1rem;
+            padding: 6px 10px;
+            font-size: 1.15rem;
             font-weight: 700;
             margin-bottom: 10px;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
         }
 
         .disclaimer {
-            font-size: 0.8rem;
-            color: #555;
+            font-size: 0.85rem;
+            color: #666;
             text-align: center;
             margin-top: 8px;
             letter-spacing: 0.5px;
+        }
+
+        /* Filter Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-panel {
+            background: var(--panel-bg);
+            border-top: 4px solid var(--medium-color);
+            width: 100%;
+            max-width: 720px;
+            max-height: 86vh;
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-subtle);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .modal-title {
+            margin: 0;
+            font-size: 1.8rem;
+            line-height: 1;
+        }
+
+        .modal-presets {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .modal-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .modal-tab-btn {
+            flex: 1;
+            background: transparent;
+            border: 2px solid var(--border-subtle);
+            color: var(--text-muted);
+            font-family: 'Teko', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 3px 8px;
+            cursor: pointer;
+        }
+
+        .modal-tab-btn.active[data-tab="Light"] { border-color: var(--light-color); color: var(--light-color); }
+        .modal-tab-btn.active[data-tab="Medium"] { border-color: var(--medium-color); color: var(--medium-color); }
+        .modal-tab-btn.active[data-tab="Heavy"] { border-color: var(--heavy-color); color: var(--heavy-color); }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .filter-group-title {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin: 10px 0 6px;
+            letter-spacing: 1px;
+        }
+
+        .filter-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .filter-chip {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid #444;
+            color: var(--text-main);
+            font-family: 'Teko', sans-serif;
+            font-size: 1.1rem;
+            padding: 2px 10px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .filter-chip.excluded {
+            background: rgba(255, 42, 42, 0.12);
+            border-color: rgba(255, 42, 42, 0.45);
+            color: #888;
+            text-decoration: line-through;
+        }
+
+        .modal-footer-note {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
         }
 
         @media (max-width: 900px) {
             body { height: auto; overflow-y: auto; }
             .main-wrapper { flex-direction: column; height: auto; }
             .right-panel { width: 100%; max-width: none; height: 350px; flex-shrink: 0; }
+            .controls-row { flex-direction: column; }
             .loadout-grid { grid-template-columns: 1fr; grid-template-rows: auto; }
-            .loadout-item.spec, .loadout-item.weapon, .loadout-item.gadget { grid-column: span 1; height: 130px; }
+            .loadout-item.spec, .loadout-item.weapon, .loadout-item.gadget { grid-column: span 1; height: 145px; }
+            .shortcut-hint { display: none; }
         }
     </style>
 </head>
@@ -386,57 +674,119 @@
                 <div class="header-subtitles">
                     <span class="sub-creator">BY DOGGOPRO</span>
                     <span class="sub-divider">&bull;</span>
-                    <span class="sub-season">UPDATED SEASON 11</span>
+                    <span class="sub-season">UPDATED SEASON 12</span>
                 </div>
             </header>
 
             <div class="shared-mode-banner" id="sharedBanner">
-                VIEWING SHARED LOADOUT
-                <button class="action-btn" style="margin-left:15px; border-color:white" onclick="exitSharedMode()">MAKE MY OWN</button>
+                <span>VIEWING SHARED LOADOUT</span>
+                <button class="action-btn" style="border-color:white" onclick="exitSharedMode()">MAKE MY OWN</button>
             </div>
 
-            <section class="class-selection" id="classSelectors">
-                <button class="class-btn active" data-class="Light">LIGHT</button>
-                <button class="class-btn active" data-class="Medium">MEDIUM</button>
-                <button class="class-btn active" data-class="Heavy">HEAVY</button>
-            </section>
+            <div class="controls-row" id="controlsRow">
+                <section class="class-selection" id="classSelectors">
+                    <button class="class-btn active" data-class="Light" aria-pressed="true">LIGHT</button>
+                    <button class="class-btn active" data-class="Medium" aria-pressed="true">MEDIUM</button>
+                    <button class="class-btn active" data-class="Heavy" aria-pressed="true">HEAVY</button>
+                </section>
+                <button class="filter-open-btn" id="openFilterBtn" type="button">FILTER ITEMS</button>
+            </div>
 
-            <button class="generate-btn" id="generateBtn">RANDOMIZE CONTESTANT</button>
+            <button class="generate-btn" id="generateBtn" type="button">
+                <span>RANDOMIZE CONTESTANT</span>
+                <span class="shortcut-hint">SPACE</span>
+            </button>
 
             <section class="output-section-container" id="outputSection">
-                <div class="output-header-flex">
-                    <h3 class="output-class-title" id="outClass">MEDIUM BUILD</h3>
-                    <button class="action-btn" id="shareCurrentBtn">SHARE</button>
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-state-title">AWAITING CONTESTANT</div>
+                    <div class="empty-state-sub">SELECT CLASSES AND PRESS RANDOMIZE (OR SPACEBAR) TO ENTER THE ARENA</div>
                 </div>
-                
-                <div class="loadout-grid">
-                    <div class="loadout-item spec" id="boxSpec">
-                        <div class="item-header">SPECIALIZATION</div>
-                        <div class="item-img-container"><img id="imgSpec" src="" alt=""></div>
+
+                <div id="loadoutContent" style="display:none; flex-direction:column; flex:1; min-height:0;">
+                    <div class="output-header-flex">
+                        <h3 class="output-class-title" id="outClass">MEDIUM BUILD</h3>
+                        <div class="output-actions">
+                            <button class="action-btn" id="unlockAllBtn" type="button" style="display:none;" onclick="clearAllLocks()">UNLOCK ALL</button>
+                            <button class="action-btn" id="copyTextBtn" type="button">COPY TEXT</button>
+                            <button class="action-btn" id="shareCurrentBtn" type="button">SHARE LINK</button>
+                        </div>
                     </div>
-                    
-                    <div class="loadout-item weapon" id="boxWeapon">
-                        <div class="item-header">WEAPON</div>
-                        <div class="item-img-container"><img id="imgWeapon" src="" alt=""></div>
-                    </div>
-                    
-                    <div class="loadout-item gadget" id="boxGadget1">
-                        <div class="item-header">GADGET 1</div>
-                        <div class="item-img-container"><img id="imgGadget1" src="" alt=""></div>
-                    </div>
-                    
-                    <div class="loadout-item gadget" id="boxGadget2">
-                        <div class="item-header">GADGET 2</div>
-                        <div class="item-img-container"><img id="imgGadget2" src="" alt=""></div>
-                    </div>
-                    
-                    <div class="loadout-item gadget" id="boxGadget3">
-                        <div class="item-header">GADGET 3</div>
-                        <div class="item-img-container"><img id="imgGadget3" src="" alt=""></div>
+
+                    <div class="loadout-grid">
+                        <div class="loadout-item spec" id="boxSpec">
+                            <div class="item-top-bar">
+                                <div class="item-header">SPECIALIZATION</div>
+                                <div class="slot-controls" data-slot-controls>
+                                    <button class="slot-btn" type="button" title="Lock slot" onclick="toggleLock('spec')">LOCK</button>
+                                    <button class="slot-btn" type="button" title="Reroll specialization" onclick="rerollSlot('spec')">&#8635;</button>
+                                </div>
+                            </div>
+                            <div class="item-img-container">
+                                <img id="imgSpec" src="" alt="">
+                                <div class="item-fallback" id="fbSpec"></div>
+                            </div>
+                        </div>
+
+                        <div class="loadout-item weapon" id="boxWeapon">
+                            <div class="item-top-bar">
+                                <div class="item-header">WEAPON</div>
+                                <div class="slot-controls" data-slot-controls>
+                                    <button class="slot-btn" type="button" title="Lock slot" onclick="toggleLock('weapon')">LOCK</button>
+                                    <button class="slot-btn" type="button" title="Reroll weapon" onclick="rerollSlot('weapon')">&#8635;</button>
+                                </div>
+                            </div>
+                            <div class="item-img-container">
+                                <img id="imgWeapon" src="" alt="">
+                                <div class="item-fallback" id="fbWeapon"></div>
+                            </div>
+                        </div>
+
+                        <div class="loadout-item gadget" id="boxGadget1">
+                            <div class="item-top-bar">
+                                <div class="item-header">GADGET 1</div>
+                                <div class="slot-controls" data-slot-controls>
+                                    <button class="slot-btn" type="button" title="Lock slot" onclick="toggleLock('gadget0')">LOCK</button>
+                                    <button class="slot-btn" type="button" title="Reroll Gadget 1" onclick="rerollSlot('gadget0')">&#8635;</button>
+                                </div>
+                            </div>
+                            <div class="item-img-container">
+                                <img id="imgGadget1" src="" alt="">
+                                <div class="item-fallback" id="fbGadget1"></div>
+                            </div>
+                        </div>
+
+                        <div class="loadout-item gadget" id="boxGadget2">
+                            <div class="item-top-bar">
+                                <div class="item-header">GADGET 2</div>
+                                <div class="slot-controls" data-slot-controls>
+                                    <button class="slot-btn" type="button" title="Lock slot" onclick="toggleLock('gadget1')">LOCK</button>
+                                    <button class="slot-btn" type="button" title="Reroll Gadget 2" onclick="rerollSlot('gadget1')">&#8635;</button>
+                                </div>
+                            </div>
+                            <div class="item-img-container">
+                                <img id="imgGadget2" src="" alt="">
+                                <div class="item-fallback" id="fbGadget2"></div>
+                            </div>
+                        </div>
+
+                        <div class="loadout-item gadget" id="boxGadget3">
+                            <div class="item-top-bar">
+                                <div class="item-header">GADGET 3</div>
+                                <div class="slot-controls" data-slot-controls>
+                                    <button class="slot-btn" type="button" title="Lock slot" onclick="toggleLock('gadget2')">LOCK</button>
+                                    <button class="slot-btn" type="button" title="Reroll Gadget 3" onclick="rerollSlot('gadget2')">&#8635;</button>
+                                </div>
+                            </div>
+                            <div class="item-img-container">
+                                <img id="imgGadget3" src="" alt="">
+                                <div class="item-fallback" id="fbGadget3"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
-            
+
             <div class="disclaimer">
                 Fan-made randomizer tool. Not affiliated with Embark Studios or NEXON.
             </div>
@@ -445,79 +795,129 @@
         <div class="right-panel" id="historySection">
             <div class="history-header">
                 <h3>ROLL HISTORY</h3>
-                <button class="action-btn" onclick="clearHistory()">CLEAR</button>
+                <button class="action-btn" type="button" onclick="clearHistory()">CLEAR</button>
             </div>
-            <div class="history-list" id="historyList">
-                <!-- Items populated here -->
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+
+    <!-- Item Filter Modal -->
+    <div class="modal-backdrop" id="filterModal" role="dialog" aria-modal="true" aria-labelledby="filterModalTitle">
+        <div class="modal-panel">
+            <div class="modal-header">
+                <h3 class="modal-title" id="filterModalTitle">EXCLUDE / FILTER ITEMS</h3>
+                <div class="modal-presets">
+                    <button class="action-btn" type="button" onclick="toggleMeleeExclusion()">TOGGLE MELEE</button>
+                    <button class="action-btn" type="button" onclick="resetAllExclusions()">ENABLE ALL</button>
+                    <button class="action-btn" type="button" onclick="closeFilterModal()">DONE</button>
+                </div>
+            </div>
+            <div class="modal-tabs">
+                <button class="modal-tab-btn active" data-tab="Light" type="button" onclick="switchFilterTab('Light')">LIGHT</button>
+                <button class="modal-tab-btn" data-tab="Medium" type="button" onclick="switchFilterTab('Medium')">MEDIUM</button>
+                <button class="modal-tab-btn" data-tab="Heavy" type="button" onclick="switchFilterTab('Heavy')">HEAVY</button>
+            </div>
+            <div class="modal-body" id="filterModalBody"></div>
+            <div class="modal-footer-note">
+                <span id="filterStatusMsg">Click an item to exclude it from rolls.</span>
+                <span>Min: 1 Spec, 1 Weapon, 3 Gadgets</span>
             </div>
         </div>
     </div>
 
     <script>
-        // Database
+        // Season 12 Database
         const theFinalsData = {
             Light: {
                 color: 'var(--light-color)',
-                specializations: ["Cloaking Device", "Evasive Dash", "Grappling Hook"],
+                specializations: ["Cloaking Device", "Evasive Dash", "Grappling Hook", "True Sight"],
                 weapons: ["M11", "V9S", "SR-84", "SH1900", "LH1", "Sword", "Dagger", "Throwing Knives", "93R", "Recurve Bow", "XP-54", "ARN-220", "M26 Matter"],
-                gadgets: ["Breach Charge", "Gateway", "Glitch Grenade", "Sonar Grenade", "Thermal Bore", "Tracking Dart", "Vanishing Bomb", "Gravity Vortex", "Frag Grenade", "Flashbang", "Gas Grenade", "Goo Grenade", "Pyro Grenade", "Smoke Grenade", "H+ Infuser", "Nullifier"]
+                gadgets: ["Breach Charge", "Gateway", "Glitch Grenade", "Gravity Vortex", "H+ Infuser", "Mimic Device", "Nullifier", "Sonar Grenade", "Thermal Bore", "Tracking Dart", "Translocator", "Vanishing Bomb", "Flashbang", "Frag Grenade", "Gas Grenade", "Goo Grenade", "Pyro Grenade", "Smoke Grenade"]
             },
             Medium: {
                 color: 'var(--medium-color)',
                 specializations: ["Healing Beam", "Guardian Turret", "Dematerializer", "Shockwave"],
                 weapons: ["AKM", "FCAR", "R.357", "Model 1887", "Riot Shield", "FAMAS", "Dual Blades", "Chimera-XB", "Pike-556", "CL-40", "Cerberus", "CB-01 Repeater", "P90"],
-                gadgets: ["APS Turret", "Data Reshaper", "Defibrillator", "Explosive Mine", "Gas Mine", "Pyro Mine", "Jump Pad", "Zipline", "Glitch Trap", "Hover Pad", "Frag Grenade", "Flashbang", "Gas Grenade", "Goo Grenade", "Pyro Grenade", "Breach Drill"]
+                gadgets: ["APS Turret", "Breach Drill", "Data Reshaper", "Defibrillator", "Explosive Mine", "Gas Mine", "Glitch Trap", "Hover Pad", "Jump Pad", "Proximity Sensor", "Sonar Grenade", "Zipline", "Flashbang", "Frag Grenade", "Gas Grenade", "Goo Grenade", "Pyro Grenade", "Smoke Grenade"]
             },
             Heavy: {
                 color: 'var(--heavy-color)',
                 specializations: ["Charge 'n' Slam", "Goo Gun", "Mesh Shield", "Winch Claw"],
                 weapons: ["M60", "Lewis Gun", "SA1216", "M32 GL", "Flamethrower", "Sledgehammer", "KS-23", "Spear", ".50 Akimbo", "Shak-50", "BFR Titan", "M134 Minigun"],
-                gadgets: ["Barricade", "C4", "Dome Shield", "RPG-7", "Anti-Gravity Cube", "Motion Sensor", "Explosive Mine", "Pyro Mine", "Frag Grenade", "Flashbang", "Gas Grenade", "Goo Grenade", "Pyro Grenade", "Lockbolt Launcher", "Healing Emitter"]
+                gadgets: ["Anti-Gravity Cube", "Barricade", "C4", "Dome Shield", "Explosive Mine", "Healing Emitter", "Lockbolt Launcher", "Proximity Sensor", "Pyro Mine", "RPG-7", "Flashbang", "Frag Grenade", "Gas Grenade", "Goo Grenade", "Pyro Grenade", "Smoke Grenade"]
             }
         };
 
+        const meleeWeapons = new Set(["Sword", "Dagger", "Riot Shield", "Dual Blades", "Sledgehammer", "Spear"]);
+
         const baseImgUrl = "https://tiermaker.com/images/media/template_images/2024/111959/the-finals-weapons-gadgets-and-specializations-season-4-111959/";
         const imgMap = {
-            "AKM": "akmpng.png", "M11": "m11png.png", "FCAR": "fcarpng.png", "XP-54": "xp-54png.png", 
-            "V9S": "v9spng.png", "SH1900": "sh1900png.png", "FAMAS": "famaspng.png", "Model 1887": "model-1887png.png", 
-            "93R": "93rpng.png", "LH1": "lh1png.png", "Pike-556": "pike-556png.png", ".50 Akimbo": "50-akimbopng.png", 
-            "M60": "m60png.png", "Throwing Knives": "throwing-knivespng.png", "SA1216": "sa1216png.png", 
-            "R.357": "r357png.png", "Recurve Bow": "recurve-bowpng.png", "CL-40": "cl-40png.png", 
-            "SR-84": "sr-84png.png", "Flamethrower": "flamethrowerpng.png", "Lewis Gun": "lewis-gunpng.png", 
-            "Defibrillator": "defibpng.png", "Pyro Mine": "pyro-minepng.png", "Gas Mine": "gas-minepng.png", 
-            "Sword": "swordpng.png", "C4": "c4png.png", "RPG-7": "rpgpng.png", "Dome Shield": "dome-shieldpng.png", 
-            "KS-23": "ks-23png.png", "Jump Pad": "jump-padpng.png", "Zipline": "ziplinepng.png", 
-            "Goo Grenade": "goo-grenadepng.png", "Breach Charge": "breach-chargepng.png", "M32 GL": "mgl32png.png", 
-            "Dual Blades": "dual-bladespng.png", "Sonar Grenade": "sonar-grenadepng.png", "Glitch Grenade": "glitch-grenadepng.png", 
-            "Vanishing Bomb": "vanishing-bombpng.png", "Gateway": "gatewaypng.png", "APS Turret": "aps-turrentpng.png", 
-            "Sledgehammer": "sledgehammerpng.png", "Pyro Grenade": "pyro-grenadepng.png", "Thermal Bore": "thermal-borepng.png", 
-            "Motion Sensor": "motion-sensorpng.png", "Frag Grenade": "frag-grenadepng.png", "Explosive Mine": "explosive-minepng.png", 
-            "Dagger": "daggerpng.png", "Barricade": "barricadepng.png", "Glitch Trap": "glitch-trappng.png", 
-            "Anti-Gravity Cube": "anti-gravity-cubepng.png", "Spear": "spearpng.png", "Gas Grenade": "gas-grenadepng.png", 
-            "Riot Shield": "riot-shieldpng.png", "Dematerializer": "dematerializerpng.png", "Flashbang": "flashbangpng.png", 
-            "Healing Beam": "healing-beampng.png", "Tracking Dart": "tracking-dartpng.png", "Evasive Dash": "evasive-dashpng.png", 
-            "Winch Claw": "winch-clawpng.png", "Guardian Turret": "guardian-turrentpng.png", "Smoke Grenade": "smoke-grenadepng.png", 
-            "Data Reshaper": "data-reshaperpng.png", "Goo Gun": "goo-gunpng.png", "Charge 'n' Slam": "charge-n-slampng.png", 
-            "Grappling Hook": "grappling-hookpng.png", "Mesh Shield": "mesh-shieldpng.png", "Cloaking Device": "cloaking-devicepng.png", 
+            "AKM": "akmpng.png", "M11": "m11png.png", "FCAR": "fcarpng.png", "XP-54": "xp-54png.png",
+            "V9S": "v9spng.png", "SH1900": "sh1900png.png", "FAMAS": "famaspng.png", "Model 1887": "model-1887png.png",
+            "93R": "93rpng.png", "LH1": "lh1png.png", "Pike-556": "pike-556png.png", ".50 Akimbo": "50-akimbopng.png",
+            "M60": "m60png.png", "Throwing Knives": "throwing-knivespng.png", "SA1216": "sa1216png.png",
+            "R.357": "r357png.png", "Recurve Bow": "recurve-bowpng.png", "CL-40": "cl-40png.png",
+            "SR-84": "sr-84png.png", "Flamethrower": "flamethrowerpng.png", "Lewis Gun": "lewis-gunpng.png",
+            "Defibrillator": "defibpng.png", "Pyro Mine": "pyro-minepng.png", "Gas Mine": "gas-minepng.png",
+            "Sword": "swordpng.png", "C4": "c4png.png", "RPG-7": "rpgpng.png", "Dome Shield": "dome-shieldpng.png",
+            "KS-23": "ks-23png.png", "Jump Pad": "jump-padpng.png", "Zipline": "ziplinepng.png",
+            "Goo Grenade": "goo-grenadepng.png", "Breach Charge": "breach-chargepng.png", "M32 GL": "mgl32png.png",
+            "Dual Blades": "dual-bladespng.png", "Sonar Grenade": "sonar-grenadepng.png", "Glitch Grenade": "glitch-grenadepng.png",
+            "Vanishing Bomb": "vanishing-bombpng.png", "Gateway": "gatewaypng.png", "APS Turret": "aps-turrentpng.png",
+            "Sledgehammer": "sledgehammerpng.png", "Pyro Grenade": "pyro-grenadepng.png", "Thermal Bore": "thermal-borepng.png",
+            "Motion Sensor": "motion-sensorpng.png", "Proximity Sensor": "motion-sensorpng.png",
+            "Frag Grenade": "frag-grenadepng.png", "Explosive Mine": "explosive-minepng.png",
+            "Dagger": "daggerpng.png", "Barricade": "barricadepng.png", "Glitch Trap": "glitch-trappng.png",
+            "Anti-Gravity Cube": "anti-gravity-cubepng.png", "Spear": "spearpng.png", "Gas Grenade": "gas-grenadepng.png",
+            "Riot Shield": "riot-shieldpng.png", "Dematerializer": "dematerializerpng.png", "Flashbang": "flashbangpng.png",
+            "Healing Beam": "healing-beampng.png", "Tracking Dart": "tracking-dartpng.png", "Evasive Dash": "evasive-dashpng.png",
+            "Winch Claw": "winch-clawpng.png", "Guardian Turret": "guardian-turrentpng.png", "Smoke Grenade": "smoke-grenadepng.png",
+            "Data Reshaper": "data-reshaperpng.png", "Goo Gun": "goo-gunpng.png", "Charge 'n' Slam": "charge-n-slampng.png",
+            "Grappling Hook": "grappling-hookpng.png", "Mesh Shield": "mesh-shieldpng.png", "Cloaking Device": "cloaking-devicepng.png",
             "Gravity Vortex": "zzzzz-1738276272gravity-vortexpng.png", "Nullifier": "zzzzz-1750301808nullifierpng.png",
             "Chimera-XB": "zzzzz-1774588460chimera-xbpng.png", "Shockwave": "zzzzz-1774588460shockwavepng.png", "Hover Pad": "zzzzz-1774588460hover-padpng.png",
             "ARN-220": "zzzzz-1742708382arn-220png.png", "Shak-50": "zzzzz-1738276272shak-50png.png", "M26 Matter": "m26-matterpng.png",
             "Cerberus": "zzzzz-1738276272cerberus-12gapng.png", "BFR Titan": "zzzzz-1757601116bfr-titanpng.png", "CB-01 Repeater": "zzzzz-1742708382cb-01-repeaterpng.png",
             "P90": "zzzzz-1757601116p90png.png", "M134 Minigun": "zzzzz-1742708382m134-minigunpng.png", "H+ Infuser": "zzzzz-1749929411h-infuserpng.png",
             "Breach Drill": "zzzzz-1749929411breach-drillpng.png", "Healing Emitter": "zzzzz-1749929411healing-emitterpng.png",
-            "Lockbolt Launcher": "zzzzz-1738276272lockbolt-launcherpng.png"
+            "Lockbolt Launcher": "zzzzz-1738276272lockbolt-launcherpng.png",
+            "True Sight": "./true-sight.png",
+            "Translocator": "./translocator.png",
+            "Mimic Device": "./mimic-device.png"
+        };
+
+        const fallbackSvgByType = {
+            spec: '<svg viewBox="0 0 24 24"><polygon points="12 2 15 9 22 9 16.5 14 18.5 21 12 17 5.5 21 7.5 14 2 9 9 9"/></svg>',
+            weapon: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>',
+            gadget: '<svg viewBox="0 0 24 24"><path d="M12 2L4 6v6c0 5.5 3.4 9.7 8 11 4.6-1.3 8-5.5 8-11V6l-8-4z"/></svg>'
         };
 
         const classKeys = ['Light', 'Medium', 'Heavy'];
         let selectedClasses = [...classKeys];
         let rollHistory = [];
         let currentLoadout = null;
+        let isSharedMode = false;
+        let activeFilterTab = 'Light';
+
+        const lockedSlots = {
+            spec: false,
+            weapon: false,
+            gadget0: false,
+            gadget1: false,
+            gadget2: false
+        };
+
+        let excludedItems = {
+            Light: [],
+            Medium: [],
+            Heavy: []
+        };
 
         const STORAGE_KEY = "finals_loadout_history";
+        const EXCLUDE_KEY = "finals_excluded_items";
 
-        // Fisher-Yates shuffle helper
         function fisherYatesShuffle(array) {
-            let arr = [...array];
+            const arr = [...array];
             for (let i = arr.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
                 [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -525,139 +925,178 @@
             return arr;
         }
 
-        // Lightweight array-index share compressor
-        function compressLoadout(loadout) {
-            const classIdx = classKeys.indexOf(loadout.className);
-            const data = theFinalsData[loadout.className];
-            const specIdx = data.specializations.indexOf(loadout.spec);
-            const weaponIdx = data.weapons.indexOf(loadout.weapon);
-            const gadgetIdxs = loadout.gadgets.map(g => data.gadgets.indexOf(g));
-            return [classIdx, specIdx, weaponIdx, gadgetIdxs];
+        function getAvailablePool(className, category) {
+            const excludedSet = new Set(excludedItems[className] || []);
+            return theFinalsData[className][category].filter(item => !excludedSet.has(item));
         }
 
-        function decompressLoadout(arr) {
-            const className = classKeys[arr[0]];
-            const data = theFinalsData[className];
-            const spec = data.specializations[arr[1]];
-            const weapon = data.weapons[arr[2]];
-            const gadgets = arr[3].map(idx => data.gadgets[idx]);
-            return {
-                id: Date.now(),
-                className: className,
-                color: data.color,
-                spec: spec,
-                weapon: weapon,
-                gadgets: gadgets
+        function hasAnyLock() {
+            return Object.values(lockedSlots).some(Boolean);
+        }
+
+        function clearAllLocks() {
+            Object.keys(lockedSlots).forEach(k => lockedSlots[k] = false);
+            updateLockUI();
+        }
+
+        function toggleLock(slotKey) {
+            if (!currentLoadout || isSharedMode) return;
+            lockedSlots[slotKey] = !lockedSlots[slotKey];
+            updateLockUI();
+        }
+
+        function updateLockUI() {
+            const slotToBox = {
+                spec: 'boxSpec',
+                weapon: 'boxWeapon',
+                gadget0: 'boxGadget1',
+                gadget1: 'boxGadget2',
+                gadget2: 'boxGadget3'
             };
+
+            Object.entries(slotToBox).forEach(([slotKey, boxId]) => {
+                const box = document.getElementById(boxId);
+                const lockBtn = box.querySelector('.slot-btn');
+                const locked = lockedSlots[slotKey];
+                box.classList.toggle('locked', locked);
+                lockBtn.classList.toggle('active-lock', locked);
+                lockBtn.textContent = locked ? 'LOCKED' : 'LOCK';
+            });
+
+            document.getElementById('unlockAllBtn').style.display =
+                (!isSharedMode && hasAnyLock()) ? 'inline-block' : 'none';
         }
 
-        // LocalStorage operations
-        function saveHistory() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(rollHistory));
-            } catch(e) {
-                console.warn("Could not save history to localStorage", e);
+        function getImageUrl(itemName) {
+            const val = imgMap[itemName];
+            if (!val) return '';
+            if (
+                val.startsWith('http') ||
+                val.startsWith('./') ||
+                val.startsWith('../') ||
+                val.startsWith('/') ||
+                val.startsWith('data:')
+            ) {
+                return val;
             }
+            return baseImgUrl + val;
         }
 
-        function loadHistory() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (raw) {
-                    const arr = JSON.parse(raw);
-                    if (Array.isArray(arr)) rollHistory = arr;
-                }
-            } catch(e) {
-                console.warn("Could not read history from localStorage", e);
-            }
-            renderHistory();
-        }
+        function applySlotVisual(imgId, fallbackId, itemName, slotType) {
+            const imgEl = document.getElementById(imgId);
+            const fbEl = document.getElementById(fallbackId);
 
-        function clearHistory() {
-            rollHistory = [];
-            try {
-                localStorage.removeItem(STORAGE_KEY);
-            } catch(e) {}
-            renderHistory();
-        }
+            fbEl.innerHTML = fallbackSvgByType[slotType];
+            const labelSpan = document.createElement('span');
+            labelSpan.className = 'fallback-label';
+            labelSpan.textContent = itemName;
+            fbEl.appendChild(labelSpan);
 
-        function applyImage(elementId, itemName) {
-            const imgEl = document.getElementById(elementId);
-            if (imgMap[itemName]) {
-                imgEl.src = baseImgUrl + imgMap[itemName];
+            const url = getImageUrl(itemName);
+            if (url) {
+                imgEl.onerror = () => {
+                    imgEl.style.display = 'none';
+                    fbEl.style.display = 'flex';
+                };
+                imgEl.onload = () => {
+                    imgEl.style.display = 'block';
+                    fbEl.style.display = 'none';
+                };
+                imgEl.src = url;
                 imgEl.title = itemName;
                 imgEl.alt = itemName;
                 imgEl.style.display = 'block';
+                fbEl.style.display = 'none';
             } else {
-                imgEl.src = '';
-                imgEl.title = itemName;
-                imgEl.alt = itemName;
+                imgEl.removeAttribute('src');
                 imgEl.style.display = 'none';
+                fbEl.style.display = 'flex';
             }
         }
 
-        function displayLoadout(loadout) {
-            currentLoadout = loadout;
-            
-            const outClassTitle = document.getElementById('outClass');
-            outClassTitle.innerText = `${loadout.className} BUILD`;
-            outClassTitle.style.color = loadout.color;
-            
-            document.getElementById('outputSection').style.borderTopColor = loadout.color;
+        function triggerCardAnimation(boxIds) {
+            boxIds.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('rolling');
+                void el.offsetWidth;
+                el.classList.add('rolling');
+            });
+        }
 
-            applyImage('imgSpec', loadout.spec);
-            applyImage('imgWeapon', loadout.weapon);
-            applyImage('imgGadget1', loadout.gadgets[0]);
-            applyImage('imgGadget2', loadout.gadgets[1]);
-            applyImage('imgGadget3', loadout.gadgets[2]);
+        function displayLoadout(loadout, animateIds = ['boxSpec', 'boxWeapon', 'boxGadget1', 'boxGadget2', 'boxGadget3']) {
+            currentLoadout = loadout;
+            const classMeta = theFinalsData[loadout.className] || { color: loadout.color };
+
+            document.getElementById('emptyState').style.display = 'none';
+            document.getElementById('loadoutContent').style.display = 'flex';
+
+            const outClassTitle = document.getElementById('outClass');
+            outClassTitle.textContent = `${loadout.className} BUILD`;
+            outClassTitle.style.color = classMeta.color;
+
+            document.getElementById('outputSection').style.borderTopColor = classMeta.color;
+
+            applySlotVisual('imgSpec', 'fbSpec', loadout.spec, 'spec');
+            applySlotVisual('imgWeapon', 'fbWeapon', loadout.weapon, 'weapon');
+            applySlotVisual('imgGadget1', 'fbGadget1', loadout.gadgets[0], 'gadget');
+            applySlotVisual('imgGadget2', 'fbGadget2', loadout.gadgets[1], 'gadget');
+            applySlotVisual('imgGadget3', 'fbGadget3', loadout.gadgets[2], 'gadget');
 
             const boxes = ['boxSpec', 'boxWeapon', 'boxGadget1', 'boxGadget2', 'boxGadget3'];
             boxes.forEach(id => {
-                document.getElementById(id).style.borderLeftColor = loadout.color;
+                document.getElementById(id).style.borderLeftColor = classMeta.color;
             });
 
-            document.getElementById('outputSection').style.display = 'flex';
+            document.querySelectorAll('[data-slot-controls]').forEach(el => {
+                el.style.display = isSharedMode ? 'none' : 'flex';
+            });
+
+            triggerCardAnimation(animateIds);
+            updateLockUI();
         }
 
-        // Class toggle setup
-        document.querySelectorAll('.class-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const target = e.target;
-                const className = target.getAttribute('data-class');
-                const index = selectedClasses.indexOf(className);
+        // Randomization
+        function generateLoadout() {
+            if (isSharedMode || selectedClasses.length === 0) return;
 
-                if (index > -1) {
-                    if (selectedClasses.length > 1) {
-                        selectedClasses.splice(index, 1);
-                        target.classList.remove('active');
-                    } else {
-                        target.style.borderColor = 'var(--heavy-color)';
-                        setTimeout(() => target.style.borderColor = '', 200);
-                    }
-                } else {
-                    selectedClasses.push(className);
-                    target.classList.add('active');
-                }
-            });
-        });
+            const useLockedClass = currentLoadout && hasAnyLock() && selectedClasses.includes(currentLoadout.className);
+            const chosenClass = useLockedClass
+                ? currentLoadout.className
+                : selectedClasses[Math.floor(Math.random() * selectedClasses.length)];
 
-        // Generate click
-        document.getElementById('generateBtn').addEventListener('click', () => {
-            if (selectedClasses.length === 0) return;
-
-            const chosenClass = selectedClasses[Math.floor(Math.random() * selectedClasses.length)];
             const data = theFinalsData[chosenClass];
+            const specPool = getAvailablePool(chosenClass, 'specializations');
+            const weaponPool = getAvailablePool(chosenClass, 'weapons');
+            const gadgetPool = getAvailablePool(chosenClass, 'gadgets');
+
+            if (specPool.length < 1 || weaponPool.length < 1 || gadgetPool.length < 3) return;
 
             let spec, weapon, gadgets;
             let attempts = 0;
 
-            // Roll using unbiased Fisher-Yates and re-roll up to 5 times on immediate sequence matches
             do {
-                spec = data.specializations[Math.floor(Math.random() * data.specializations.length)];
-                weapon = data.weapons[Math.floor(Math.random() * data.weapons.length)];
-                gadgets = fisherYatesShuffle(data.gadgets).slice(0, 3);
+                spec = (useLockedClass && lockedSlots.spec)
+                    ? currentLoadout.spec
+                    : specPool[Math.floor(Math.random() * specPool.length)];
+
+                weapon = (useLockedClass && lockedSlots.weapon)
+                    ? currentLoadout.weapon
+                    : weaponPool[Math.floor(Math.random() * weaponPool.length)];
+
+                const lockedGadgets = [];
+                if (useLockedClass) {
+                    if (lockedSlots.gadget0) lockedGadgets[0] = currentLoadout.gadgets[0];
+                    if (lockedSlots.gadget1) lockedGadgets[1] = currentLoadout.gadgets[1];
+                    if (lockedSlots.gadget2) lockedGadgets[2] = currentLoadout.gadgets[2];
+                }
+
+                const usedSet = new Set(lockedGadgets.filter(Boolean));
+                const remainingPool = fisherYatesShuffle(gadgetPool.filter(g => !usedSet.has(g)));
+
+                gadgets = [0, 1, 2].map(i => lockedGadgets[i] || remainingPool.shift());
                 attempts++;
             } while (
+                !useLockedClass &&
                 rollHistory.length > 0 &&
                 rollHistory[0].className === chosenClass &&
                 (rollHistory[0].spec === spec || rollHistory[0].weapon === weapon) &&
@@ -668,95 +1107,459 @@
                 id: Date.now(),
                 className: chosenClass,
                 color: data.color,
-                spec: spec,
-                weapon: weapon,
-                gadgets: gadgets
+                spec,
+                weapon,
+                gadgets
             };
 
-            displayLoadout(loadout);
+            const animated = [];
+            if (!(useLockedClass && lockedSlots.spec)) animated.push('boxSpec');
+            if (!(useLockedClass && lockedSlots.weapon)) animated.push('boxWeapon');
+            if (!(useLockedClass && lockedSlots.gadget0)) animated.push('boxGadget1');
+            if (!(useLockedClass && lockedSlots.gadget1)) animated.push('boxGadget2');
+            if (!(useLockedClass && lockedSlots.gadget2)) animated.push('boxGadget3');
 
+            displayLoadout(loadout, animated);
+            pushToHistory(loadout);
+        }
+
+        function rerollSlot(slotKey) {
+            if (!currentLoadout || isSharedMode) return;
+
+            const cls = currentLoadout.className;
+            const next = {
+                ...currentLoadout,
+                id: Date.now(),
+                gadgets: [...currentLoadout.gadgets]
+            };
+
+            let animId = '';
+
+            if (slotKey === 'spec') {
+                const pool = getAvailablePool(cls, 'specializations');
+                const choices = pool.length > 1 ? pool.filter(x => x !== currentLoadout.spec) : pool;
+                next.spec = choices[Math.floor(Math.random() * choices.length)];
+                animId = 'boxSpec';
+            } else if (slotKey === 'weapon') {
+                const pool = getAvailablePool(cls, 'weapons');
+                const choices = pool.length > 1 ? pool.filter(x => x !== currentLoadout.weapon) : pool;
+                next.weapon = choices[Math.floor(Math.random() * choices.length)];
+                animId = 'boxWeapon';
+            } else if (slotKey.startsWith('gadget')) {
+                const idx = Number(slotKey.replace('gadget', ''));
+                const others = new Set(currentLoadout.gadgets.filter((_, i) => i !== idx));
+                const pool = getAvailablePool(cls, 'gadgets').filter(g => !others.has(g));
+                const choices = pool.length > 1 ? pool.filter(g => g !== currentLoadout.gadgets[idx]) : pool;
+                if (choices.length > 0) {
+                    next.gadgets[idx] = choices[Math.floor(Math.random() * choices.length)];
+                }
+                animId = `boxGadget${idx + 1}`;
+            }
+
+            displayLoadout(next, [animId]);
+            pushToHistory(next);
+        }
+
+        function pushToHistory(loadout) {
             rollHistory.unshift(loadout);
             if (rollHistory.length > 20) rollHistory.pop();
             saveHistory();
             renderHistory();
-        });
+        }
+
+        // Share Compression (v2 name-based + v1 legacy support)
+        function compressLoadout(loadout) {
+            return [2, loadout.className, loadout.spec, loadout.weapon, loadout.gadgets];
+        }
+
+        function decompressLoadout(arr) {
+            if (!Array.isArray(arr)) throw new Error('Invalid share data');
+
+            if (arr[0] === 2 && arr.length === 5) {
+                const className = arr[1];
+                const data = theFinalsData[className];
+                if (!data) throw new Error('Invalid class');
+                const spec = data.specializations.includes(arr[2]) ? arr[2] : data.specializations[0];
+                const weapon = data.weapons.includes(arr[3]) ? arr[3] : data.weapons[0];
+                const gadgets = Array.isArray(arr[4]) && arr[4].length === 3
+                    ? arr[4].map(g => g === 'Motion Sensor' ? 'Proximity Sensor' : g)
+                    : data.gadgets.slice(0, 3);
+                return { id: Date.now(), className, color: data.color, spec, weapon, gadgets };
+            }
+
+            const className = classKeys[arr[0]];
+            const data = theFinalsData[className];
+            if (!data) throw new Error('Invalid legacy class');
+            const spec = data.specializations[arr[1]] || data.specializations[0];
+            const weapon = data.weapons[arr[2]] || data.weapons[0];
+            const gadgets = (arr[3] || []).map((idx, i) => data.gadgets[idx] || data.gadgets[i]);
+            return { id: Date.now(), className, color: data.color, spec, weapon, gadgets };
+        }
+
+        // Storage Operations
+        function migrateLoadout(item) {
+            if (!item || !theFinalsData[item.className]) return null;
+            return {
+                id: item.id || Date.now(),
+                className: item.className,
+                color: theFinalsData[item.className].color,
+                spec: item.spec || theFinalsData[item.className].specializations[0],
+                weapon: item.weapon || theFinalsData[item.className].weapons[0],
+                gadgets: Array.isArray(item.gadgets)
+                    ? item.gadgets.map(g => g === 'Motion Sensor' ? 'Proximity Sensor' : g)
+                    : theFinalsData[item.className].gadgets.slice(0, 3)
+            };
+        }
+
+        function saveHistory() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(rollHistory));
+            } catch (e) {
+                console.warn("Could not save history to localStorage", e);
+            }
+        }
+
+        function loadHistory() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) {
+                        rollHistory = arr.map(migrateLoadout).filter(Boolean);
+                    }
+                }
+            } catch (e) {
+                console.warn("Could not read history from localStorage", e);
+            }
+            renderHistory();
+        }
+
+        function clearHistory() {
+            rollHistory = [];
+            try {
+                localStorage.removeItem(STORAGE_KEY);
+            } catch (e) {}
+            renderHistory();
+        }
+
+        function loadExclusions() {
+            try {
+                const raw = localStorage.getItem(EXCLUDE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    classKeys.forEach(cls => {
+                        if (Array.isArray(parsed[cls])) {
+                            excludedItems[cls] = parsed[cls];
+                        }
+                    });
+                }
+            } catch (e) {}
+            updateFilterButtonBadge();
+        }
+
+        function saveExclusions() {
+            try {
+                localStorage.setItem(EXCLUDE_KEY, JSON.stringify(excludedItems));
+            } catch (e) {}
+            updateFilterButtonBadge();
+        }
+
+        function updateFilterButtonBadge() {
+            const total = classKeys.reduce((sum, cls) => sum + (excludedItems[cls]?.length || 0), 0);
+            const btn = document.getElementById('openFilterBtn');
+            btn.textContent = total > 0 ? `FILTER (${total})` : 'FILTER ITEMS';
+            btn.classList.toggle('has-filters', total > 0);
+        }
 
         function renderHistory() {
             const listObj = document.getElementById('historyList');
-            listObj.innerHTML = '';
-            
+            listObj.textContent = '';
+
             if (rollHistory.length === 0) {
-                listObj.innerHTML = '<div style="color:var(--text-muted); padding: 10px;">No history available.</div>';
+                const empty = document.createElement('div');
+                empty.style.color = 'var(--text-muted)';
+                empty.style.padding = '10px';
+                empty.textContent = 'No history available.';
+                listObj.appendChild(empty);
                 return;
             }
 
             rollHistory.forEach(item => {
                 const el = document.createElement('div');
                 el.className = 'history-item';
-                el.onclick = () => displayLoadout(item);
-                
-                el.innerHTML = `
-                    <div class="hist-info">
-                        <span class="hist-class" style="color: ${item.color}">${item.className}</span>
-                        <div class="hist-primary" title="${item.weapon} • ${item.spec}">
-                            ${item.weapon} &bull; ${item.spec}
-                        </div>
-                        <div class="hist-gadgets" title="${item.gadgets.join(', ')}">
-                            ${item.gadgets.join(', ')}
-                        </div>
-                    </div>
-                    <button class="action-btn" style="margin-left:8px;" onclick="shareSpecific(event, '${item.id}')">🔗</button>
-                `;
+                el.onclick = () => {
+                    clearAllLocks();
+                    displayLoadout(item);
+                };
+
+                const info = document.createElement('div');
+                info.className = 'hist-info';
+
+                const clsSpan = document.createElement('span');
+                clsSpan.className = 'hist-class';
+                clsSpan.style.color = item.color;
+                clsSpan.textContent = item.className;
+
+                const primaryDiv = document.createElement('div');
+                primaryDiv.className = 'hist-primary';
+                const primaryText = `${item.weapon} \u2022 ${item.spec}`;
+                primaryDiv.title = primaryText;
+                primaryDiv.textContent = primaryText;
+
+                const gadgetsDiv = document.createElement('div');
+                gadgetsDiv.className = 'hist-gadgets';
+                const gadgetsText = item.gadgets.join(', ');
+                gadgetsDiv.title = gadgetsText;
+                gadgetsDiv.textContent = gadgetsText;
+
+                info.appendChild(clsSpan);
+                info.appendChild(primaryDiv);
+                info.appendChild(gadgetsDiv);
+
+                const shareBtn = document.createElement('button');
+                shareBtn.className = 'action-btn';
+                shareBtn.type = 'button';
+                shareBtn.style.marginLeft = '8px';
+                shareBtn.title = 'Copy share link';
+                shareBtn.textContent = 'SHARE';
+                shareBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    executeShare(item, shareBtn);
+                };
+
+                el.appendChild(info);
+                el.appendChild(shareBtn);
                 listObj.appendChild(el);
             });
         }
 
-        function shareSpecific(e, id) {
-            e.stopPropagation();
-            const item = rollHistory.find(h => h.id == id);
-            if(item) executeShare(item);
+        // Clipboard Share & Copy Text
+        async function copyToClipboard(text, btnEl, defaultLabel) {
+            try {
+                await navigator.clipboard.writeText(text);
+                if (btnEl) {
+                    btnEl.textContent = 'COPIED!';
+                    btnEl.classList.add('success');
+                    setTimeout(() => {
+                        btnEl.textContent = defaultLabel;
+                        btnEl.classList.remove('success');
+                    }, 1500);
+                }
+            } catch (e) {
+                window.prompt('Copy this:', text);
+            }
         }
 
-        document.getElementById('shareCurrentBtn').addEventListener('click', () => {
-            if (currentLoadout) executeShare(currentLoadout);
-        });
-
-        function executeShare(loadout) {
+        function executeShare(loadout, btnEl) {
             const compressed = compressLoadout(loadout);
             const encoded = btoa(JSON.stringify(compressed));
             const url = window.location.href.split('#')[0] + '#share=' + encoded;
-            window.open(url, '_blank');
+            copyToClipboard(url, btnEl, btnEl?.id === 'shareCurrentBtn' ? 'SHARE LINK' : 'SHARE');
         }
 
+        document.getElementById('shareCurrentBtn').addEventListener('click', (e) => {
+            if (currentLoadout) executeShare(currentLoadout, e.currentTarget);
+        });
+
+        document.getElementById('copyTextBtn').addEventListener('click', (e) => {
+            if (!currentLoadout) return;
+            const summary = `${currentLoadout.className.toUpperCase()} | ${currentLoadout.spec} | ${currentLoadout.weapon} | ${currentLoadout.gadgets.join(', ')}`;
+            copyToClipboard(summary, e.currentTarget, 'COPY TEXT');
+        });
+
+        // Filter Modal Logic
+        function openFilterModal() {
+            document.getElementById('filterModal').classList.add('open');
+            renderFilterModalBody();
+        }
+
+        function closeFilterModal() {
+            document.getElementById('filterModal').classList.remove('open');
+        }
+
+        function switchFilterTab(cls) {
+            activeFilterTab = cls;
+            document.querySelectorAll('.modal-tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-tab') === cls);
+            });
+            renderFilterModalBody();
+        }
+
+        function toggleExcludeItem(cls, category, item) {
+            const list = excludedItems[cls] || [];
+            const idx = list.indexOf(item);
+            const status = document.getElementById('filterStatusMsg');
+
+            if (idx > -1) {
+                list.splice(idx, 1);
+                status.textContent = `${item} enabled for ${cls}.`;
+            } else {
+                const minRequired = category === 'gadgets' ? 3 : 1;
+                const remainingAfter = getAvailablePool(cls, category).length - 1;
+                if (remainingAfter < minRequired) {
+                    status.textContent = `Cannot exclude ${item}: ${cls} needs at least ${minRequired} ${category}.`;
+                    return;
+                }
+                list.push(item);
+                status.textContent = `${item} excluded from ${cls} rolls.`;
+            }
+
+            excludedItems[cls] = list;
+            saveExclusions();
+            renderFilterModalBody();
+        }
+
+        function toggleMeleeExclusion() {
+            const anyMeleeEnabled = classKeys.some(cls =>
+                getAvailablePool(cls, 'weapons').some(w => meleeWeapons.has(w))
+            );
+
+            classKeys.forEach(cls => {
+                const set = new Set(excludedItems[cls]);
+                theFinalsData[cls].weapons.forEach(w => {
+                    if (meleeWeapons.has(w)) {
+                        if (anyMeleeEnabled) set.add(w);
+                        else set.delete(w);
+                    }
+                });
+                excludedItems[cls] = [...set];
+            });
+
+            saveExclusions();
+            renderFilterModalBody();
+            document.getElementById('filterStatusMsg').textContent = anyMeleeEnabled
+                ? 'All melee weapons excluded.'
+                : 'All melee weapons re-enabled.';
+        }
+
+        function resetAllExclusions() {
+            excludedItems = { Light: [], Medium: [], Heavy: [] };
+            saveExclusions();
+            renderFilterModalBody();
+            document.getElementById('filterStatusMsg').textContent = 'All items re-enabled.';
+        }
+
+        function renderFilterModalBody() {
+            const body = document.getElementById('filterModalBody');
+            body.textContent = '';
+            const cls = activeFilterTab;
+            const excludedSet = new Set(excludedItems[cls] || []);
+
+            const sections = [
+                ['specializations', 'SPECIALIZATIONS'],
+                ['weapons', 'WEAPONS'],
+                ['gadgets', 'GADGETS']
+            ];
+
+            sections.forEach(([catKey, title]) => {
+                const heading = document.createElement('div');
+                heading.className = 'filter-group-title';
+                heading.textContent = title;
+                body.appendChild(heading);
+
+                const wrap = document.createElement('div');
+                wrap.className = 'filter-chips';
+
+                theFinalsData[cls][catKey].forEach(item => {
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = 'filter-chip' + (excludedSet.has(item) ? ' excluded' : '');
+                    chip.textContent = item;
+                    chip.onclick = () => toggleExcludeItem(cls, catKey, item);
+                    wrap.appendChild(chip);
+                });
+
+                body.appendChild(wrap);
+            });
+        }
+
+        // Class Toggle Setup
+        document.querySelectorAll('.class-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const target = e.currentTarget;
+                const className = target.getAttribute('data-class');
+                const index = selectedClasses.indexOf(className);
+
+                if (index > -1) {
+                    if (selectedClasses.length > 1) {
+                        selectedClasses.splice(index, 1);
+                        target.classList.remove('active');
+                        target.setAttribute('aria-pressed', 'false');
+                        if (currentLoadout && currentLoadout.className === className && hasAnyLock()) {
+                            clearAllLocks();
+                        }
+                    } else {
+                        target.style.borderColor = 'var(--heavy-color)';
+                        setTimeout(() => target.style.borderColor = '', 200);
+                    }
+                } else {
+                    selectedClasses.push(className);
+                    target.classList.add('active');
+                    target.setAttribute('aria-pressed', 'true');
+                }
+            });
+        });
+
+        document.getElementById('generateBtn').addEventListener('click', generateLoadout);
+        document.getElementById('openFilterBtn').addEventListener('click', openFilterModal);
+        document.getElementById('filterModal').addEventListener('click', (e) => {
+            if (e.target.id === 'filterModal') closeFilterModal();
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            const modalOpen = document.getElementById('filterModal').classList.contains('open');
+            if (e.key === 'Escape' && modalOpen) {
+                closeFilterModal();
+                return;
+            }
+            if (modalOpen || isSharedMode) return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+            if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+                e.preventDefault();
+                generateLoadout();
+            } else if (e.key === 'r' || e.key === 'R') {
+                if (!e.ctrlKey && !e.metaKey) generateLoadout();
+            }
+        });
+
         function exitSharedMode() {
+            isSharedMode = false;
             window.location.hash = '';
             document.getElementById('sharedBanner').style.display = 'none';
-            document.getElementById('classSelectors').style.display = 'flex';
-            document.getElementById('generateBtn').style.display = 'block';
+            document.getElementById('controlsRow').style.display = 'flex';
+            document.getElementById('generateBtn').style.display = 'flex';
             document.getElementById('historySection').style.display = 'flex';
-            document.getElementById('outputSection').style.display = 'none';
+            document.getElementById('loadoutContent').style.display = 'none';
+            document.getElementById('emptyState').style.display = 'flex';
+            document.getElementById('outputSection').style.borderTopColor = 'var(--text-muted)';
+            currentLoadout = null;
+            loadHistory();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            loadExclusions();
+
             if (window.location.hash.startsWith('#share=')) {
                 try {
                     const encoded = window.location.hash.substring(7);
                     const compressed = JSON.parse(atob(encoded));
                     const decoded = decompressLoadout(compressed);
-                    
-                    document.getElementById('sharedBanner').style.display = 'block';
-                    document.getElementById('classSelectors').style.display = 'none';
+
+                    isSharedMode = true;
+                    document.getElementById('sharedBanner').style.display = 'flex';
+                    document.getElementById('controlsRow').style.display = 'none';
                     document.getElementById('generateBtn').style.display = 'none';
                     document.getElementById('historySection').style.display = 'none';
-                    
+
                     displayLoadout(decoded);
+                    return;
                 } catch (e) {
                     window.location.hash = '';
-                    loadHistory();
                 }
-            } else {
-                loadHistory();
             }
+            loadHistory();
         });
     </script>
 </body>
